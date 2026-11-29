@@ -115,11 +115,16 @@ print("판정 종류", np.unique(lab), "2가지")
 print("1(정상)", (lab == 1).sum(), "줄")
 print("0(불량)", (lab == 0).sum(), "줄")
 print("합", ((lab == 1).sum()) + (lab == 0).sum())
+
 # TODO ⑤ 측정 5열만 weld 로 읽고 shape 와 cols 를 찍으세요
 
-usecols = (0, 1, 2, 3, 4)
+weld = np.loadtxt(
+    WELD, delimiter=",", skiprows=1, usecols=(0, 1, 2, 3, 4), encoding="utf-8-sig"
+)
+
 cols = head[:5]
 
+print(weld.shape)
 print(cols)
 
 
@@ -172,9 +177,34 @@ print("=" * 60)
 print("[실습 2] 자료형 함정 두 개를 진짜 데이터에서")
 
 # TODO ① 판정을 정수(lab_i)로 바꾸고 전·후의 앞 5개와 dtype 을 찍으세요
+
+print("앞 5개:", lab[:5], lab.dtype)
+lab_i = lab.astype(int)
+print(lab_i[:5], lab_i.dtype)
+
 # TODO ② kc 를 만들고 버림·반올림 앞 5개, 다른 칸 수, 세 평균을 찍으세요
+
+kc = weld[:, 3] / 1000
+
+print("앞 5개", kc[:5])
+print("버림", np.floor(kc).astype(int)[:5])
+print("반올림", np.round(kc).astype(int)[:5])
+print("다른 칸", (kc.astype(int) != np.round(kc).astype(int)).sum(), "개")
+print("원래", round(kc.mean(), 3))
+print("버림", round(np.floor(kc).mean(), 3))
+print("반올림", round(np.round(kc).mean(), 3))
+
 # TODO ③ np.arange 그릇과 np.zeros 그릇에 kc[0] 을 넣고 찍으세요
 
+slot_i = np.arange(3)
+slot_i[0] = kc[0]
+
+print("np.arange 그릇", slot_i, slot_i.dtype)
+
+slot_f = np.zeros(3)
+slot_f[0] = kc[0]
+
+print("np.zeros 그릇", slot_f, slot_f.dtype)
 
 # =====================================================================
 # 실습 3 — 칸 꺼내기와 모양 바꾸기
@@ -221,9 +251,32 @@ print("=" * 60)
 print("[실습 3] 칸 꺼내기와 모양 바꾸기")
 
 # TODO ① 첫 줄·마지막 줄·첫 줄 가압력·가압력 앞 5개·40줄마다 한 줄을 찍으세요
+
+print("첫 줄", weld[0])
+print("마지막 줄", weld[-1])
+print("첫 줄 가압력", weld[0, 4])
+print("가압력 앞 5개", weld[:, 4][:5])
+print("40줄마다", weld[::40], "총 5줄")
+
 # TODO ② 판정을 18 x 9 로 접어 찍고, 펼쳐서 원본과 같은지 찍으세요
+
+folded = lab_i.reshape(18, 9)
+print(folded)
+print(np.array_equal(folded.flatten(), lab_i))
+
 # TODO ③ 오류 두 개를 받아 찍고, weld[150:200] 의 shape 를 찍으세요
 
+try:
+    weld[162, 0]
+except IndexError as e:
+    print(type(e).__name__, "-", e)
+
+try:
+    weld.reshape(16, 10)
+except ValueError as e:
+    print(type(e).__name__, "-", e)
+
+print(weld[150:200].shape)
 
 # =====================================================================
 # 실습 4 — 브로드캐스팅으로 자 하나에 올리기
@@ -269,9 +322,29 @@ print("=" * 60)
 print("[실습 4] 브로드캐스팅으로 자 하나에 올리기")
 
 # TODO ① 통전전류를 0~1 로 옮기고 앞 5개·최소·최대·개수를 찍으세요
+
+tc = weld[:, 3]
+print("원래", tc[:5])
+tt = (tc - tc.min()) / (tc.max() - tc.min())
+print(np.round(tt, 2)[:5])
+print("최소", tt.min(), "/ 최대", tt.max(), "/ 개수", tt.size)
+
 # TODO ② 표준화한 z 를 만들고 앞 5개와 z 의 평균·표준편차를 찍으세요
+
+z = (tc - tc.mean()) / tc.std()
+print("앞 5개", np.round(z, 2)[:5])
+print("z의 평균", np.round(z.mean(), 3))
+print("z의 표준편차", z.std())
+
 # TODO ③ 흔들림을 한 줄로 내고 표준편차와 나란히 찍으세요
 
+print(
+    "흔들림",
+    round(np.abs(tc - tc.mean()).mean(), 2),
+    "/",
+    "표준편차",
+    round(tc.std(), 1),
+)
 
 # =====================================================================
 # 실습 5 — 라벨을 보지 않고 수상한 줄 찾기
@@ -324,9 +397,36 @@ print("=" * 60)
 print("[실습 5] 라벨을 보지 않고 수상한 줄 찾기")
 
 # TODO ① k = 2, 3 으로 건수·줄 번호·불량/정상 건수·잡은 비율을 찍으세요
+
+bad = lab == 0
+
+for k in (2, 3):
+    far = np.abs(z) > k
+    idx = np.where(far)[0]
+    found_bad = (far & bad).sum()
+    found_good = (far & ~bad).sum()
+    rate = found_bad / bad.sum() * 100
+
+    print(
+        f"{k} 초과 {far.sum()}건 "
+        f"{idx}번"
+        f"\n불량 {found_bad}건 / 정상 {found_good}건"
+        f"\n{rate:.1f}%"
+    )
+
 # TODO ② k = 2 로 잡힌 줄을 통째로 꺼내 앞 3줄을 찍으세요
+
+far = np.abs(z) > 2
+print(weld[far][:3])
+
 # TODO ③ 잡힌 줄과 나머지 줄의 가압력 평균, 줄 수 검산을 찍으세요
 
+wp = weld[:, 4]
+print("잡힌 줄 가압력 평균", wp[far].mean())
+print("나머지", round(wp[~far].mean(), 1))
+print(far.sum())  # 20
+print((~far).sum())  # 142
+print("검산", far.sum() + (~far).sum())
 
 # =====================================================================
 # 실습 6 — 평균과 중앙값, 표준편차 두 개
@@ -381,10 +481,36 @@ print("=" * 60)
 print("[실습 6] 평균과 중앙값, 표준편차 두 개")
 
 # TODO ① 다섯 열의 평균·중앙값·표준편차·최소·최대를 한 줄씩 찍으세요
-# TODO ② 가압력의 평균·중앙값, 작은 쪽·큰 쪽 5개, 평균보다 큰·작은 줄 수를 찍으세요
-# TODO ③ 가압력 표준편차를 두 가지로 찍으세요
-# TODO ④ 정상 줄만 골라 가압력 평균과 중앙값을 찍으세요
 
+for i in range(len(cols)):
+    c = weld[:, i]
+
+    print(
+        f"{cols[i]:<6} 평균 {c.mean():>9.2f}  "
+        f"중앙값 {np.median(c):>9.2f}  "
+        f"표준편차 {c.std():>9.2f}  "
+        f"최소 {c.min():>9.2f}  "
+        f"최대 {c.max():>9.2f}"
+    )  # 다섯 열 모두 평균 < 중앙값
+
+# TODO ② 가압력의 평균·중앙값, 작은 쪽·큰 쪽 5개, 평균보다 큰·작은 줄 수를 찍으세요
+
+print("평균", round(c.mean(), 2))
+print("중앙값", np.median(c))
+
+print("작은 쪽 5개", np.sort(wp)[:5])
+print("큰 쪽 5개", np.sort(wp)[-5:])
+print("평균보다 큰 줄", (wp > wp.mean()).sum())
+print("평균보다 작은 줄", (wp < wp.mean()).sum())
+
+# TODO ③ 가압력 표준편차를 두 가지로 찍으세요
+
+print(round(wp.std(), 4), "(분모 162)", "/", round(wp.std(ddof=1), 4), "(분모 161)")
+
+# TODO ④ 정상 줄만 골라 가압력 평균과 중앙값을 찍으세요
+print("정상 줄만:")
+print("평균", round(wp[~bad].mean(), 2))
+print("중앙값", np.median(wp[~bad]))
 
 # =====================================================================
 # 실습 7 — axis 로 방향 정하기   ★오늘의 핵심
@@ -439,10 +565,38 @@ print("=" * 60)
 print("[실습 7] axis 로 방향 정하기")
 
 # TODO ① axis=0, axis=1 평균의 개수와 값을 찍으세요
+
+down = weld.mean(axis=0)
+across = weld.mean(axis=1)
+
+print("axis=0", len(down), "개 / axis=1", len(across), "개")
+
+for i in range(len(cols)):
+    print(f"{cols[i]:<6} {down[i]:>10.2f}")
+
+print()
+print("axis=1 앞 3개", across[:3])
+
 # TODO ② 첫 줄로 손 검산을 찍으세요
+
+print(weld[0].sum() / 5)  # 23897 / 5 = 4775.8 axis=1 첫 값과 동일함
+
 # TODO ③ 정상·불량 줄의 열별 평균과 차이를 한 줄씩 찍으세요
+
+good_m = weld[~bad].mean(axis=0)
+bad_m = weld[bad].mean(axis=0)
+print("용접전압 정상", round(good_m[0], 2))
+print("불량", round(bad_m[0], 2))
+print("차이", round(good_m[0] - bad_m[0], 2))
+print(
+    f"{cols[i]:<6} 정상 {good_m[i]:>9.2f}  불량 {bad_m[i]:>9.2f}  차이 {good_m[i] - bad_m[i]:>9.2f}"
+)
+
 # TODO ④ bad 를 18 x 9 로 접어 axis=1, axis=0 으로 각각 세고 합을 찍으세요
 
+print("묶음마다 (axis=1):", bad.reshape(18, 9).sum(axis=1), "/ 합", bad.sum())
+
+print("바꿔 쓰면 (axis=0):", bad.reshape(18, 9).sum(axis=0), "/ 합", bad.sum())
 
 # =====================================================================
 # 실습 8 — 다섯 줄 보고서
@@ -454,6 +608,25 @@ print("[실습 7] axis 로 방향 정하기")
 #     ③ 라벨 없이 찾은 결과를 ★기준(k)과 함께, 기준을 올리면 어떻게 되는지까지 한 줄로
 #     ④ 평균이 가운데가 아니었던 열을 한 줄로
 #     ⑤ ★모르는 것을 한 줄로
+
+print(
+    f"1) 용접 {len(lab)}건 중 판정 0(불량)은 {bad.sum()}건({bad.mean()*100:.1f}%)입니다."
+)
+
+print(
+    f"2) 불량 {bad.sum()}건의 다섯 열 평균은 정상 {(~bad).sum()}건보다 모두 낮습니다 (통전전류 {bad_m[3]:.1f} 대 {good_m[3]:.2f})."
+)
+
+print(
+    f"3) 통전전류 표준화 값 2 기준으로 {(np.abs(z)>2).sum()}건을 잡았고 그중 불량은 {((np.abs(z)>2)&bad).sum()}건입니다. 3 기준이면 {(np.abs(z)>3).sum()}건만 잡힙니다."
+)
+
+print(
+    f"4) 가압력 평균 {wp.mean():.2f}은 중앙값 {np.median(wp):.1f}보다 낮습니다. 불량 {bad.sum()}건이 평균을 끌어내렸습니다."
+)
+
+print("5) 단위, 판정 기준, 파일 순서가 시간 순서인지는 확인하지 못했습니다.")
+
 #
 # [예상 결과] 이런 다섯 줄이 나오면 됩니다
 #   1) 용접 162건 중 판정 0(불량)은 20건(12.3%)입니다.
