@@ -647,66 +647,43 @@ print("2번")
 print("회전수:", t[:, 3], "전체 평균", round(rpm.mean(), 1))
 print("전류:", t[:, 2], "전체 평균", round(cur.mean(), 2))
 
-# print("[11] 조건에 맞는 '줄' 을 통째로 꺼내기")
-# print("    열 이름:", cols)
-# print("    토크가 100 넘는 줄")
-# print(mct[tq > 100])
-
-# # 01단원에서 로트A/B/C 로 나눠 재던 걸 여기서도 하고 싶습니다.
-# # 그런데 공구번호가 한 종류뿐이라(7-2) 그걸로는 못 나눕니다. 회전수를 보니 길이 있었습니다.
-# print()
-# print("[11-1] 회전수로 두 묶음을 나눠 재 봅니다")
-# usual = rpm == 4603  # 가장 많이 나온 회전수. 아래 검산으로 확인합니다
-# print("    회전수 4603 인 줄:", usual.sum(), "줄 / 아닌 줄:", (~usual).sum(), "줄")
-# print(
-#     "    4603 묶음  : 전류 평균",
-#     round(cur[usual].mean(), 2),
-#     "/ 토크 평균",
-#     round(tq[usual].mean(), 2),
-# )
-# print(
-#     "    나머지 묶음: 전류 평균",
-#     round(cur[~usual].mean(), 2),
-#     "/ 토크 평균",
-#     round(tq[~usual].mean(), 2),
-# )
-# print(
-#     "    검산:",
-#     usual.sum(),
-#     "+",
-#     (~usual).sum(),
-#     "=",
-#     usual.sum() + (~usual).sum(),
-#     "/ 전체",
-#     len(mct),
-# )
-
 # 3. 회전수 4000 미만인 줄과 4000 이상인 줄의 토크 평균을 각각 내세요.
 
-up = (4000 > tq.mean()).sum()
-down = (4000 < tq.mean()).sum()
 print()
 print("3번")
+
+rpm = mct[:, cols.index("회전수")]
+tq = mct[:, cols.index("토크")]
+
+low = tq[rpm < 4000]
+high = tq[rpm >= 4000]
+
 print(
-    "평균보다 큰 줄:",
-    up.mean(),
-    "건 / 작은 줄:",
-    up.mean(),
-    "건",
+    "4000 미만",
+    len(low),
+    "건 토크 평균",
+    round(low.mean(), 1),
+    "/ 4000 이상",
+    len(high),
+    "건 토크 평균",
+    round(high.mean(), 1),
 )
 
-# print("    토크 평균:", round(tq.mean(), 2), "/ 중앙값:", np.median(tq))
-# print("    줄 세워서 작은 쪽 5개:", np.sort(tq)[:5], "/ 큰 쪽 5개:", np.sort(tq)[-5:])
-# print(
-#     "    평균보다 큰 줄:",
-#     (tq > tq.mean()).sum(),
-#     "건 / 작은 줄:",
-#     (tq < tq.mean()).sum(),
-#     "건",
-# )
-
 # 4. 열별 평균과 행별 평균의 '개수'를 찍어 어느 쪽이 열별인지 확인하세요.
+
+print()
+print("4번")
+
+print("열별", len(mct.mean(axis=0)), "/ 행별", len(mct.mean(axis=1)))
+
 # 5. 검산 두 줄 - 줄 수의 합, 그리고 토크 합계의 합.
+
+print()
+print("5번")
+
+print(len(low), "+", len(high), "=", len(mct))
+
+print("토크 합계", low.sum(), "+", high.sum(), "=", tq.sum())
 
 # [예상 결과]
 # 1. 2건
