@@ -16,8 +16,6 @@ import os
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 # 위 두 줄은 이미 써 뒀습니다. 지우지 마세요.
 # data 폴더를 작업 폴더로 잡아 줍니다. (import 는 1-19 에서 배웁니다)
-
-
 # =====================================================================
 # [1-1] (1/20) 나누기 세 가지
 # =====================================================================
@@ -38,15 +36,12 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data"))
 #
 total = 48500
 people = 3
-
 # TODO: 여기에 코드를 쓰세요
+print("실습 [1-1]")
 
-print("[1-1]")
-
-pay = total / people
-print("그냥 나누기", pay)
-print("한 사람당", int(pay))
-print("남는 금액", total % people)
+print("그냥 나누기:", total / people)
+print("한 사람당:", int(total / people))
+print("남는 금액:", total - int(total / people) * 3)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -80,9 +75,15 @@ pen_price = 900
 pen_count = 5
 
 # TODO: 여기에 코드를 쓰세요
-print()
-print("[1-2]")
 
+print()
+print("실습 [1 - 2]")
+print(f"머그  {mug_price} x {mug_count}개   {mug_price*mug_count}원")
+print(f"노트  {note_price} x {note_count}개   {note_price*note_count}원")
+print(f"볼펜  {pen_price:>3} x {pen_count:>2}개    {pen_price*pen_count}원")
+print(
+    f"합계               {mug_price*mug_count + note_price*note_count + pen_price*pen_count}원"
+)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -121,7 +122,17 @@ box_text = "3.5"
 rate_text = "0.07"
 
 # TODO: 여기에 코드를 쓰세요
+# int(box_text)
+# ValueError: invalid literal for int() with base 10: '3.5'
 
+print()
+print("실습 [1 - 3]")
+
+print(f"상자: {box_text} -> {int(float(box_text))}개")
+a = int(float(box_text))
+print(f"판매 금액: {4500*a}원 / 수수료: {int(4500*a*float(rate_text))}원")
+b = int(4500 * a * float(rate_text))
+print(f"받을 금액: {4500*a - b}원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -150,6 +161,20 @@ rate_text = "0.07"
 #  ── 힌트 ── 1-3 의 주문 폼과 같은 처지입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 [1 - 4]")
+# try:
+#     a = input("수량을 입력하세요: ")
+#     b = input("수량을 입력하세요: ")
+# except ValueError as e:
+#     print("숫자가 아닙니다.")
+#     print(e)
+
+# print(f"1번 수량: {a}")
+# print(f"2번 수량: {b}")
+# print(f"그냥 더하면: {a+b}")
+# print(f"숫자로 더하면: {int(a) + int(b)}")
 
 
 # ---------------------------------------------------------------------
@@ -184,6 +209,16 @@ email = "minjun@example.com"
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 5]")
+
+parts = phone.split("-")
+parts[1] = "****"
+phone = "-".join(parts)
+print(f"전화: {phone}")
+name, domain = email.split("@")
+mail = name[:2] + ("*" * (len(name) - 2)) + domain
+print(f"메일: {mail}")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -208,12 +243,24 @@ email = "minjun@example.com"
 #    -> 아래 화면처럼 3줄
 #
 #  ── 힌트 ── 공백을 없애는 것은 공백을 빈 문자열("")로 바꾸는 것과 같습니다.
-#
+
 typed_email = "  MinJun @Example.COM "
 saved_email = "minjun@example.com"
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 6]")
+
+print("그대로:", typed_email == saved_email)
+
+typed_email = typed_email.strip().lower()
+
+print("양 끝 정리:", typed_email == saved_email)
+
+typed_email = typed_email.replace(" ", "")
+
+print("가운데까지:", typed_email == saved_email)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -247,6 +294,14 @@ todos = ["보고서 초안", "메일 회신", "회의록 정리", "비품 신청
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 7]")
+
+print("3번째 할 일:", todos[2])
+todos[todos.index("메일 회신")] = "메일 회신(완료)"
+todos.append("출장 정산")
+print("고친 목록:", todos)
+print("가나다순:", sorted(todos))
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -276,6 +331,15 @@ line = "  우유 ,2,2800"
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 8]")
+
+a = line.split(",")
+name = a[0].strip()
+count = int(a[1])
+price = int(a[2])
+
+print(name, count, "개 x", price, "원 =", count * price, "원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -306,6 +370,20 @@ member = False
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 9]")
+
+a = 3000
+
+if total >= 30000:
+    a = 0
+    if not member:
+        a = 0
+    else:
+        a = a + 3000
+
+print("합계", total, "원 / 배송비", a, "원")
+print("결제 금액", total + a, "원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -337,6 +415,17 @@ weight = 10
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 10]")
+
+if weight >= 20:
+    a = 6000
+elif weight >= 10:
+    a = 4500
+else:
+    a = 3000
+
+print("10kg:", a, "원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -366,6 +455,16 @@ lunches = [8500, 9000, 7500, 12000, 8000, 6500, 11000]
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 11]")
+
+total = 0
+
+for i in lunches:
+    total += i
+
+print("점심", len(lunches), "번 / 합계", total, "원")
+print("하루 평균", round(total / len(lunches), 1), "원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -394,6 +493,20 @@ raw_names = ["김민수", "", "  이서연 ", "   ", "박지훈 "]
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 12]")
+
+print("정리 전:", raw_names)
+
+new_name = []
+
+for i in raw_names:
+    i = i.strip()
+
+    if i != "":
+        new_name.append(i)
+
+print("정리 후:", new_name)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -426,6 +539,15 @@ goal = 30000
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 13]")
+
+while True:
+    print(saved)
+    saved += daily
+    if saved > goal:
+        break
+print("5일 뒤", goal, "원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -454,6 +576,23 @@ goal = 30000
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 14]")
+
+total = 0
+count = 0
+
+while True:
+    money = input("금액: ")
+
+    if money == "끝":
+        break
+
+    total += int(money)
+    count += 1
+
+print("장 수:", count)
+print("합계:", total)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
