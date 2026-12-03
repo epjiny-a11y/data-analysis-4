@@ -14,7 +14,9 @@
 import os
 import numpy as np
 
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
+os.chdir(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data")
+)
 # 위 세 줄은 이미 써 뒀습니다. 지우지 마세요.
 # 저장소 맨 위 data 폴더를 작업 폴더로 잡아 줍니다.
 # 그래서 「주어진 것)」 의 data/10_mct_tool.csv 는 코드에서 "10_mct_tool.csv" 로 엽니다.
@@ -43,6 +45,13 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 temps = [861.9, 858.4, 858.7, 860.7, 859.1, 860.2]
 
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 2-1")
+arr = np.array(temps)  # 리스트 -> 배열
+print("목표와 차이:", np.round(arr - 860, 1))  # 6개에서 한 번에 860 빼기
+print("평균:", round(arr.mean(), 2))
+print("최고:", arr.max(), "/ 최저:", arr.min())
+print("표준편차:", round(arr.std(), 2))
 
 
 # ---------------------------------------------------------------------
@@ -76,6 +85,16 @@ temps = [861.9, 858.4, 858.7, 860.7, 859.1, 860.2]
 #             shape 는 괄호를 붙이지 않습니다. 앞 5개는 리스트처럼 [:5] 로 자릅니다.
 #
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 2-2")
+cur = np.loadtxt(
+    "10_mct_tool.csv", delimiter=",", skiprows=1, usecols=3, encoding="utf-8-sig"
+)  # 전류 열만
+print("모양:", cur.shape)
+first5 = cur[:5]  # 앞 5개
+print("앞 5개:", first5)
+print("astype(int):", first5.astype(int))  # 소수점 아래 버림
+print("반올림 후 정수:", np.round(first5).astype(int))
 
 
 # ---------------------------------------------------------------------
@@ -108,10 +127,21 @@ temps = [861.9, 858.4, 858.7, 860.7, 859.1, 860.2]
 #  ── 힌트 ── 참·거짓 배열에 .sum() 을 하면 True 가 1, False 가 0 으로 더해집니다.
 #             조건 두 개는 and 가 아니라 & 로 잇고, 조건마다 괄호로 감쌉니다.
 #
-mct = np.loadtxt("10_mct_tool.csv", delimiter=",", skiprows=1, usecols=(3, 5), encoding="utf-8-sig")
+mct = np.loadtxt(
+    "10_mct_tool.csv", delimiter=",", skiprows=1, usecols=(3, 5), encoding="utf-8-sig"
+)
 # 위 한 줄은 이미 써 뒀습니다. 전류(번호 3)와 토크(번호 5) 두 열만 읽어 모양이 (40, 2) 입니다.
 
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 2-3")
+cur = mct[:, 0]  # 모든 줄의 0번 칸 = 전류
+tor = mct[:, 1]  # 모든 줄의 1번 칸 = 토크
+high = cur > 50  # 참·거짓 배열
+print("전류 50 넘은 가공:", high.sum(), "번")
+print("그때 전류:", cur[high])
+print("그때 토크:", tor[high])
+print("전류 50 초과이면서 토크 100 초과:", ((cur > 50) & (tor > 100)).sum(), "번")
 
 
 # ---------------------------------------------------------------------
@@ -143,10 +173,25 @@ mct = np.loadtxt("10_mct_tool.csv", delimiter=",", skiprows=1, usecols=(3, 5), e
 #  ── 힌트 ── 중앙값만 메서드가 아니라 np.median(배열) 입니다.
 #             f"{값:.4f}" 는 소수 넷째 자리까지 보여 줍니다. 개수는 len() 으로 셉니다.
 #
-mct = np.loadtxt("10_mct_tool.csv", delimiter=",", skiprows=1, usecols=(1, 2, 3, 4, 5), encoding="utf-8-sig")
+mct = np.loadtxt(
+    "10_mct_tool.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=(1, 2, 3, 4, 5),
+    encoding="utf-8-sig",
+)
 # 위 한 줄은 이미 써 뒀습니다. 공구번호를 뺀 다섯 열을 읽어 모양이 (40, 5) 입니다.
 
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 2-4")
+tor = mct[:, 4]  # 토크
+cur = mct[:, 2]  # 전류
+print(f"토크 평균 {tor.mean():.2f} / 중앙값 {np.median(tor):.2f}")
+print(f"전류 표준편차 {cur.std():.4f} / ddof=1 {cur.std(ddof=1):.4f}")
+col_mean = mct.mean(axis=0)  # 위아래로 평균 -> 열마다 1개
+row_mean = mct.mean(axis=1)  # 옆으로 평균 -> 줄마다 1개
+print(f"axis=0 개수: {len(col_mean)} / axis=1 개수: {len(row_mean)}")
 
 
 # ---------------------------------------------------------------------
@@ -178,10 +223,30 @@ mct = np.loadtxt("10_mct_tool.csv", delimiter=",", skiprows=1, usecols=(1, 2, 3,
 #
 #  ── 힌트 ── 묶음 하나의 토크만 꺼내 계산하려면 torque[조건].mean() 처럼 씁니다.
 #
-mct = np.loadtxt("10_mct_tool.csv", delimiter=",", skiprows=1, usecols=(1, 2, 3, 4, 5), encoding="utf-8-sig")
+mct = np.loadtxt(
+    "10_mct_tool.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=(1, 2, 3, 4, 5),
+    encoding="utf-8-sig",
+)
 # 위 한 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 2-5")
+cur = mct[:, 2]  # 전류
+rpm = mct[:, 3]  # 회전수
+tor = mct[:, 4]  # 토크
+
+low = rpm < 4000   # 4000 미만이면 True
+high = rpm >= 4000  # 4000 이상이면 True
+print(f"4000 미만: {low.sum()}줄  토크 평균 {tor[low].mean():.1f}  토크 중앙값 {np.median(tor[low]):.1f}")
+print(f"4000 이상: {high.sum()}줄  토크 평균 {tor[high].mean():.1f}  토크 중앙값 {np.median(tor[high]):.1f}")
+print(f"줄 수 검산: {low.sum()} + {high.sum()} = {low.sum() + high.sum()}")
+
+both = low & (cur > 50)  # 둘 다 참인 줄
+print(f"회전수 4000 미만이면서 전류 50 초과: {both.sum()} 줄 / 그때 토크 {tor[both]}")
 
 
 # ---------------------------------------------------------------------
