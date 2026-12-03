@@ -78,12 +78,15 @@ pen_count = 5
 
 print()
 print("실습 [1 - 2]")
-print(f"머그  {mug_price} x {mug_count}개   {mug_price*mug_count}원")
-print(f"노트  {note_price} x {note_count}개   {note_price*note_count}원")
-print(f"볼펜  {pen_price:>3} x {pen_count:>2}개    {pen_price*pen_count}원")
-print(
-    f"합계               {mug_price*mug_count + note_price*note_count + pen_price*pen_count}원"
-)
+mug = mug_price * mug_count
+note = note_price * note_count
+pen = pen_price * pen_count
+total = mug + note + pen
+
+print(f"머그 {mug_price:>6,} x {mug_count}개 {mug:>8,}원")
+print(f"노트 {note_price:>6,} x {note_count}개 {note:>8,}원")
+print(f"볼펜 {pen_price:>6,} x {pen_count}개 {pen:>8,}원")
+print(f"합계 {total:>21,}원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -128,11 +131,16 @@ rate_text = "0.07"
 print()
 print("실습 [1 - 3]")
 
-print(f"상자: {box_text} -> {int(float(box_text))}개")
-a = int(float(box_text))
-print(f"판매 금액: {4500*a}원 / 수수료: {int(4500*a*float(rate_text))}원")
-b = int(4500 * a * float(rate_text))
-print(f"받을 금액: {4500*a - b}원")
+price = int(price_text)              # "4500" -> 4500
+boxes = int(float(box_text))         # "3.5" -> 3.5 -> 3
+rate = float(rate_text)              # "0.07" -> 0.07
+
+sales = price * boxes                # 13500
+fee = int(sales * rate)              # 945.0 -> 945 (원 아래 버림)
+
+print(f"상자: {box_text} -> {boxes}개")
+print(f"판매 금액: {sales:,}원 / 수수료: {fee}원")
+print("받을 금액: " + str(sales - fee) + "원")   # 숫자를 str()로 바꿔야 + 로 이어져요
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -666,15 +674,15 @@ votes = ["화", "목", "화", "금", "목", "화", "월", "목"]
 print()
 print("실습 [1 - 16]")
 
-counts = {}                      # 빈 딕셔너리
+counts = {}
 
-for v in votes:                  # 한 표씩 꺼내기
-    if v in counts:              # 이미 있는 요일이면
-        counts[v] += 1           #   한 표 더하기
-    else:                        # 처음 나온 요일이면
-        counts[v] = 1            #   1표로 시작하기
+for v in votes:  # 한 표씩 꺼내기
+    if v in counts:  # 이미 있는 요일이면
+        counts[v] += 1  # 한 표 더하기
+    else:  # 처음 나온 요일이면
+        counts[v] = 1  # 1표로 시작하기
 
-for day in counts:               # 딕셔너리를 돌면 키(요일)가 나와요
+for day in counts:  # 딕셔너리를 돌면 키(요일)가 나옴
     print(f"{day}: {counts[day]}표")
 
 # ---------------------------------------------------------------------
@@ -705,6 +713,20 @@ for day in counts:               # 딕셔너리를 돌면 키(요일)가 나와�
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 17]")
+
+
+def discounted(price, cups):  # 한 잔 가격, 잔 수를 받는다
+    return (price - 300) * cups  # 할인된 한 잔 가격 x 잔 수를 돌려준다
+
+
+ame = discounted(4500, 2)  # 4500원 2잔
+lat = discounted(5000, 3)  # 5000원 3잔
+
+print(f"아메리카노 2잔: {ame:,}원")
+print(f"라떼 3잔: {lat:,}원")
+print(f"합계: {ame + lat:,}원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -735,6 +757,12 @@ for day in counts:               # 딕셔너리를 돌면 키(요일)가 나와�
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 18]")
+
+with open("shopping.txt", encoding="utf-8") as f:  # 파일 열기, f로 받기
+    for n, line in enumerate(f, 1):  # 1부터 번호 붙여 한 줄씩
+        print(f"{n}. {line.strip()}")  # 줄바꿈 떼고 출력
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -768,6 +796,15 @@ per_box = 6
 
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 19]")
+
+import math  # 올림 도구가 들어 있는 모듈
+
+boxes = math.ceil(people / per_box)  # 상자 수 (올림)
+left = boxes * per_box - people  # 전체 간식 수 - 사람 수
+
+print(f"{boxes}상자 필요 / 남는 간식 {left}개")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -794,6 +831,22 @@ per_box = 6
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 [1 - 20]")
+
+def amount(qty, price):                       # 수량, 단가를 받는다
+    return qty * price                        # 금액을 돌려준다
+
+total = 0                                     # 총합계는 0에서 시작
+
+with open("shopping.txt", encoding="utf-8") as f:
+    for line in f:
+        name, qty, price = line.strip().split(",")    # 줄바꿈 떼고 쉼표로 자르기
+        money = amount(int(qty), int(price))          # 문자열을 정수로 바꿔서 계산
+        print(f"{name} {money:>6,}원")                 # 6칸 오른쪽 맞춤 + 쉼표
+        total += money                                # 합계에 더하기
+
+print(f"총합계 {total:,}원")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
