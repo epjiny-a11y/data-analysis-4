@@ -14,7 +14,9 @@
 import os
 import pandas as pd
 
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
+os.chdir(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data")
+)
 # 위 세 줄은 이미 써 뒀습니다. 지우지 마세요.
 # 저장소 맨 위 data 폴더를 작업 폴더로 잡아 줍니다.
 # 그래서 「주어진 것)」 의 data/12_metro_compressor.csv 는 코드에서 "12_metro_compressor.csv" 로 엽니다.
@@ -42,9 +44,13 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #             열 이름은 list(표.columns) 처럼 list() 로 감싸면 짧게 찍힙니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 4-1")
-shot = pd.read_csv("13_diecasting_shot.csv", encoding="utf-8-sig")  # CSV -> 표(DataFrame)
+
+shot = pd.read_csv(
+    "13_diecasting_shot.csv", encoding="utf-8-sig"
+)  # CSV -> 표(DataFrame)
 print("모양:", shot.shape)
 print("열 이름:", list(shot.columns))
 
@@ -78,16 +84,20 @@ print("열 이름:", list(shot.columns))
 #             예) pd.read_csv(파일, encoding="utf-8-sig", sep=";", usecols=[...], index_col="측정시각")
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 4-2")
-raw = pd.read_csv("12_metro_compressor_semicolon.csv", encoding="utf-8-sig")  # 쉼표로 자르려다 한 칸이 됨
+
+raw = pd.read_csv(
+    "12_metro_compressor_semicolon.csv", encoding="utf-8-sig"
+)  # 쉼표로 자르려다 한 칸이 됨
 print("그냥 읽은 모양:", raw.shape)
 comp = pd.read_csv(
     "12_metro_compressor_semicolon.csv",
     encoding="utf-8-sig",
-    sep=";",                                   # 칸 구분은 세미콜론
+    sep=";",  # 칸 구분은 세미콜론
     usecols=["측정시각", "오일온도", "가동상태"],  # 세 열만
-    index_col="측정시각",                       # 측정시각은 행 이름표로
+    index_col="측정시각",  # 측정시각은 행 이름표로
 )
 print("고쳐 읽은 모양:", comp.shape)
 print("열 이름:", list(comp.columns))
@@ -120,16 +130,19 @@ print("열 이름:", list(comp.columns))
 #
 #  ── 힌트 ── 최댓값·최솟값은 열.max(), 열.min() 입니다.
 #             info() 는 print() 로 감싸지 마세요. 끝에 None 이 한 줄 더 붙습니다.
-#
+
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 4-3")
+
 comp = pd.read_csv(
     "12_metro_compressor.csv",
     encoding="utf-8-sig",
     usecols=["측정시각", "오일온도", "가동상태"],
     parse_dates=["측정시각"],  # 글자 -> 날짜
 )
+
 print("기간:", comp["측정시각"].max() - comp["측정시각"].min())
 comp.info()  # 혼자서 출력함
 
@@ -173,11 +186,14 @@ comp.info()  # 혼자서 출력함
 #             숫자 하나 반올림은 round(값, 4) 입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 4-4")
+
 comp = pd.read_csv("12_metro_compressor.csv", encoding="utf-8-sig")
 cur = comp["모터전류"]
 state = comp["가동상태"]
+
 print(f"평균: {round(cur.mean(), 4)} / 중앙값: {cur.median()}")
 print("가동 평균:", round(cur[state == "가동"].mean(), 4))
 print("정지 평균:", round(cur[state == "정지"].mean(), 4))
@@ -214,11 +230,16 @@ print(state.value_counts())  # 값마다 몇 줄인지
 #  ★ 평균이 중앙값의 몇 배일까요? 4-4 의 51배와 왜 다를까요? (정지 줄 비율을 비교해 보세요)
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 4-5")
-small = pd.read_csv("12_metro_small.csv", encoding="utf-8-sig", parse_dates=["측정시각"])
+
+small = pd.read_csv(
+    "12_metro_small.csv", encoding="utf-8-sig", parse_dates=["측정시각"]
+)
 print("모양:", small.shape)
 print("기간:", small["측정시각"].max() - small["측정시각"].min())
+
 cur = small["모터전류"]
 print(f"모터전류 평균: {round(cur.mean(), 4)} / 중앙값: {cur.median()}")
 print(small["가동상태"].value_counts())

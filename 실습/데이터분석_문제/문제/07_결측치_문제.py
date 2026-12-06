@@ -14,7 +14,10 @@
 # =====================================================================
 
 import os
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
+
+os.chdir(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data")
+)
 # 위 두 줄은 이미 써 뒀습니다. 지우지 마세요.
 # 저장소의 data 폴더를 작업 폴더로 잡아 줍니다.
 
@@ -51,6 +54,17 @@ RULES = {"배럴온도": [999], "사출압력": [0], "스크루속도": [-999]}
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 7-1")
+
+na_cols = df.isna().sum()  # 칸마다 비었나(True/False) -> 열마다 True 개수
+print(
+    f"표 크기 {df.shape} / 전체 빈 칸 {na_cols.sum()}개"
+)  # 열마다 센 걸 한 번 더 더하면 표 전체
+print(na_cols[na_cols >= 60])  # 빈 칸 60개 이상인 열만 고르기
+# 줄마다 옆으로 보며 True 가 하나라도 있나 -> 그런 줄 수
+print(f"빈 칸이 하나라도 있는 줄 {df.isna().any(axis=1).sum()} / {len(df)}")
+
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -86,6 +100,29 @@ RULES = {"배럴온도": [999], "사출압력": [0], "스크루속도": [-999]}
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 7-2")
+
+raw = pd.read_csv(
+    "15_사출성형_로그.csv", encoding="utf-8-sig"
+)  # 그냥 읽기: -999 등이 진짜 숫자로 들어감
+ruled = pd.read_csv(
+    "15_사출성형_로그.csv", encoding="utf-8-sig", na_values=RULES
+)  # 열마다 정한 값을 빈 칸으로
+
+print(f"빈 칸 {raw.isna().sum().sum()}개 -> 규칙 넣고 {ruled.isna().sum().sum()}개")
+# len 은 빈 칸 포함 전체 줄, count 는 값 든 칸만
+print(
+    f"스크루속도 줄 수 {len(raw['스크루속도'])} / 값 든 칸 {raw['스크루속도'].count()} -> {ruled['스크루속도'].count()}"
+)
+# 평균 = 합 / count. raw 는 -999 두 개가 끌어내림
+print(
+    f"스크루속도 평균 {raw['스크루속도'].mean():.2f} -> {ruled['스크루속도'].mean():.2f}"
+)
+print(
+    "mean(skipna=False)", ruled["스크루속도"].mean(skipna=False)
+)  # 빈 칸을 안 건너뛰면 결과도 nan
+
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -115,6 +152,22 @@ RULES = {"배럴온도": [999], "사출압력": [0], "스크루속도": [-999]}
 #  ── 힌트 ── 불량여부는 0/1 이라 평균이 곧 불량 비율입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 7-3")
+
+drop_all = df.dropna()  # 빈 칸이 하나라도 있는 줄을 지운 새 표 (df 는 그대로)
+print("dropna()         ", drop_all.shape)  # 이름을 17글자로 맞춰 shape 위치 정렬
+print(
+    "dropna(thresh=20)", df.dropna(thresh=20).shape
+)  # 값 든 칸이 20개 이상인 줄만 남김
+print(
+    "dropna(subset)   ", df.dropna(subset=["감압시간"]).shape
+)  # 감압시간이 빈 줄만 지움
+# 불량여부는 0/1 이라 평균 x 100 = 불량 비율(%)
+print(
+    f"불량 비율 {df['불량여부'].mean() * 100:.1f}% -> dropna() 뒤 {drop_all['불량여부'].mean() * 100:.1f}%"
+)
 
 
 # ---------------------------------------------------------------------
@@ -147,6 +200,23 @@ RULES = {"배럴온도": [999], "사출압력": [0], "스크루속도": [-999]}
 #  ── 힌트 ── fillna 는 새 열을 돌려줍니다. 결과에 바로 .std() 를 붙여도 됩니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 7-4")
+
+press = df["최대사출압"]  # 열 이름이 길어서 짧은 이름에 담기
+mask = press.isna()  # 채우기 전에 빈 칸 위치 기록 (채우고 나면 알 수 없음)
+
+print(f"빈 칸 {mask.sum()}개 / 표준편차 {press.std():.3f}")  # std 는 빈 칸 빼고 계산
+print(
+    f"평균으로 채움   -> 표준편차 {press.fillna(press.mean()).std():.3f}"
+)  # 평균과 거리 0인 값이 늘어 퍼짐이 줄어듦
+print(
+    f"중앙값으로 채움 -> 표준편차 {press.fillna(press.median()).std():.3f}"
+)  # 중앙값은 평균과 조금 달라 약간 덜 줄어듦
+print(
+    f"ffill(limit=1) 뒤 남은 빈 칸 {press.ffill(limit=1).isna().sum()}개"
+)  # 위 값으로 연속 빈 칸 1칸까지만 채움
 
 
 # ---------------------------------------------------------------------
@@ -183,6 +253,32 @@ RULES = {"배럴온도": [999], "사출압력": [0], "스크루속도": [-999]}
 NUMS = ["배럴온도", "사출압력", "스크루속도"]
 
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 7-5")
+
+log = pd.read_csv(
+    "15_사출성형_로그.csv", encoding="utf-8-sig", na_values=RULES
+)  # 센티넬을 빈 칸으로 읽기
+print(f"규칙 넣고 읽은 빈 칸 {log.isna().sum().sum()}개")
+kept = log.dropna(subset=["사출기"])  # 식별 정보(사출기)가 빈 줄은 채우지 않고 지움
+print(f"사출기 빈 줄 삭제 {len(log)}줄 -> {len(kept)}줄")
+
+clean = kept.copy()  # 따로 된 사본을 만들어 이것만 고침
+filled = 0  # 채운 칸 수를 더해 갈 상자
+for col in NUMS:  # 배럴온도 -> 사출압력 -> 스크루속도
+    filled += clean[col].isna().sum()  # 채우기 전에 세기
+    clean[col] = clean[col].fillna(
+        clean[col].median()
+    )  # 그 열 중앙값으로 채워 받아 적기
+
+print(f"중앙값으로 채운 칸 {filled}개 / 남은 빈 칸 {clean.isna().sum().sum()}개")
+clean.to_csv(
+    OUT + "7-5_로그_정리.csv", encoding="utf-8-sig", index=False
+)  # 이름표 빼고 저장
+print(
+    "저장한 파일", pd.read_csv(OUT + "7-5_로그_정리.csv", encoding="utf-8-sig").shape
+)  # 다시 읽어 크기 확인
 
 
 # ---------------------------------------------------------------------

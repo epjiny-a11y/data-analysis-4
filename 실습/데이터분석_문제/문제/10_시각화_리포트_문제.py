@@ -71,6 +71,15 @@ path = OUT + "10-1_bins_비교.png"
 fig, axes = plt.subplots(1, 3, figsize=(13, 4), sharex=True)
 
 # TODO: 여기에 코드를 쓰세요 (6줄쯤)
+print()
+print("실습 10-1")
+print(f"줄 수 {len(temp)} / 제곱근 {np.sqrt(len(temp)):.2f}")  # √줄수 = bins 출발점
+for i, b in enumerate([8, 17, 24]):  # i = 칸 번호(0,1,2), b = bins 값
+    counts, edges = np.histogram(temp, bins=b)  # 그림 없이 칸별 개수·경계만 계산
+    n_peak = peaks(counts.tolist())  # 양옆보다 높은 막대 수 = 봉우리
+    print(f"bins={b} / 봉우리 {n_peak}개")
+    axes[i].hist(temp, bins=b, edgecolor="white")  # i번 칸에 히스토그램, 막대 테두리 흰색
+    axes[i].set_title(f"bins={b} / 봉우리 {n_peak}개")  # i번 칸 제목
 
 for ax in axes:
     ax.set_xlabel("소입로온도(℃)")
@@ -112,6 +121,15 @@ path = OUT + "10-2_제어출력_박스플롯.png"
 plt.figure(figsize=(5, 5))
 
 # TODO: 여기에 코드를 쓰세요 (8줄쯤)
+print()
+print("실습 10-2")
+q1 = ctrl.quantile(0.25)  # 25% 지점 값
+q3 = ctrl.quantile(0.75)  # 75% 지점 값
+low = q1 - 1.5 * (q3 - q1)  # 아래 한계 = Q1 - 1.5 x IQR (08단원)
+print(f"Q1 {q1:.1f} / 중앙값 {ctrl.median():.1f} / Q3 {q3:.1f}")
+print(f"아래 한계 {low:.2f} 보다 작은 값 {(ctrl < low).sum()}개")  # 손계산으로 센 이상치
+box = plt.boxplot([ctrl], patch_artist=True)  # 박스플롯을 그리고 그린 조각들을 box 로 받음
+print(f"그림이 찍은 점 {len(box['fliers'][0].get_ydata())}개")  # 그림이 이상치로 찍은 점의 개수
 
 plt.xticks([1], ["제어출력"])
 plt.title("제어출력 박스플롯")
@@ -152,6 +170,16 @@ path = OUT + "10-3_라인별_세정기.png"
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
 # TODO: 여기에 코드를 쓰세요 (7줄쯤)
+print()
+print("실습 10-3")
+wash_mean = heat.groupby("라인")["세정기"].mean().reindex(order)  # 라인별 평균을 주간·야간·특근 순서로
+wash_std = heat.groupby("라인")["세정기"].std().reindex(order)  # 라인별 표준편차도 같은 순서로
+axes[0].bar(order, wash_mean, yerr=wash_std, capsize=8)  # 왼쪽 칸: 평균 막대 + 위아래로 표준편차만큼 수염
+sns.boxplot(data=heat, x="라인", y="세정기", order=order, ax=axes[1])  # 오른쪽 칸: 라인별 박스플롯
+for line in order:
+    print(f"{line} 평균 {wash_mean[line]:.2f} / 표준편차 {wash_std[line]:.3f}")
+# 평균은 '차이(빼기)', 표준편차는 '배수(나누기)'로 비교
+print(f"평균 차이 {wash_mean.max() - wash_mean.min():.2f} / 표준편차 차이 {wash_std.max() / wash_std.min():.1f}배")
 
 axes[0].set_ylim(60, 72)
 axes[0].set_title("평균 막대 + 오차범위(수염은 표준편차, 축 60 부터)")
@@ -198,6 +226,16 @@ path = OUT + "10-4_라인별_판정.png"
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
 
 # TODO: 여기에 코드를 쓰세요 (7줄쯤)
+print()
+print("실습 10-4")
+# (라인, 판정) 짝마다 줄 수 -> 판정을 열로 펼침, 없는 짝은 0 -> 라인 순서 맞추기
+cross = heat.groupby(["라인", "판정"]).size().unstack(fill_value=0).reindex(lines)
+rate = cross["이상"] / cross.sum(axis=1) * 100  # 라인마다 이상 / 그 라인 합 x 100
+axes[0].bar(lines, cross["정상"], label="정상")  # 왼쪽 칸: 아래층 정상 막대
+axes[0].bar(lines, cross["이상"], bottom=cross["정상"], label="이상")  # 정상 막대 꼭대기에서 시작해 이상을 쌓음
+axes[1].bar(lines, rate, color="tab:red")  # 오른쪽 칸: 이상 비율 막대
+for line in lines:
+    print(f"{line} 이상 {cross.loc[line, '이상']}/{cross.loc[line].sum()}건 ({rate[line]:.1f}%)")
 
 axes[0].set_title("라인별 판정 건수 (쌓은 막대)")
 axes[0].set_xlabel("라인")
@@ -249,6 +287,20 @@ path = OUT + "10-5_공정_리포트.png"
 fig, axes = plt.subplots(2, 2, figsize=(12, 8.5))
 
 # TODO: 여기에 코드를 쓰세요 (12줄쯤)
+print()
+print("실습 10-5")
+filled = proc.fillna(proc.mean(numeric_only=True))  # 숫자 열 빈 칸을 그 열 평균으로 (글자 열은 그대로)
+print(f"빈 칸 {proc.isna().sum().sum()}개 -> {filled.isna().sum().sum()}개")
+axes[0][0].hist(filled["소입로온도1존"], bins=11, edgecolor="white")  # 왼쪽 위: 분포
+cross = filled.groupby(["라인", "result"]).size().unstack(fill_value=0).reindex(lines)  # 라인 x 결과 교차표
+rate = cross["이상"] / cross.sum(axis=1) * 100  # 라인별 이상 비율(%)
+axes[0][1].bar(lines, rate, color="tab:red")  # 오른쪽 위: 이상 비율 막대
+colors = filled["result"].map({"정상": "tab:blue", "이상": "tab:red"})  # 결과를 색 이름으로
+axes[1][0].scatter(filled["소입로온도1존"], filled["OP값"], c=colors, alpha=0.6)  # 왼쪽 아래: 산점도
+sns.boxplot(data=filled, x="라인", y="OP값", order=lines, ax=axes[1][1])  # 오른쪽 아래: 라인별 박스플롯
+for line in lines:
+    print(f"{line} 이상 비율 {rate[line]:.1f}%")
+print("소입로온도1존-OP값 상관계수", round(filled["소입로온도1존"].corr(filled["OP값"]), 3))
 
 axes[0][0].set_title("소입로온도1존 분포 (bins=11)")
 axes[0][0].set_xlabel("소입로온도1존(℃)")

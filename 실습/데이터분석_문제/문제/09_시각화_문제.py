@@ -58,6 +58,13 @@ path = OUT + "9-1_로트B_온도.png"
 plt.figure(figsize=(10, 4))                 # 펴고 (이미 써 뒀습니다)
 
 # TODO: 여기에 코드를 쓰세요 (4줄쯤)
+print()
+print("실습 9-1")
+lot_b = df[df["배치"] == "로트B"]  # 로트B 줄만 고르기
+# 측정시각(가로)-온도(세로) 선. 주황 점선 + 동그라미 점, 범례 이름은 로트B
+plt.plot(lot_b["측정시각"], lot_b["온도"], color="tab:orange", linestyle="--", marker="o", label="로트B")
+top = lot_b["온도"].idxmax()  # 가장 높은 온도가 있는 줄의 이름표
+print(f"로트B {len(lot_b)}줄 / 최고 {lot_b.loc[top, '온도']}℃ ({lot_b.loc[top, '측정시각']})")  # 같은 줄의 온도·시각
 
 # 달고 > 찍고 (이미 써 뒀습니다)
 plt.title("로트B 측정시각별 온도 변화")
@@ -99,6 +106,13 @@ path = OUT + "9-2_배치별_OP값.png"
 plt.figure(figsize=(6, 4))
 
 # TODO: 여기에 코드를 쓰세요 (5줄쯤)
+print()
+print("실습 9-2")
+op_mean = df.groupby("배치")["OP값"].mean()  # 배치별 OP값 평균 (이름표 = 배치 이름)
+plt.bar(op_mean.index, op_mean.values, color="tab:blue", width=0.6)  # 배치 이름마다 평균 높이 막대
+for name, val in op_mean.items():  # (배치 이름, 평균) 짝을 하나씩
+    plt.text(name, val, f"{val:.1f}", ha="center", va="bottom")  # 막대 꼭대기 바로 위 가운데에 글자
+    print(f"{name} 평균 OP값 {val:.1f}")
 
 plt.title("배치별 평균 OP값")
 plt.xlabel("배치")
@@ -137,6 +151,17 @@ path = OUT + "9-3_온도_분포.png"
 plt.figure(figsize=(7, 4))
 
 # TODO: 여기에 코드를 쓰세요 (8줄쯤)
+print()
+print("실습 9-3")
+temp = df["온도"]
+counts, edges, _ = plt.hist(temp, bins=8)  # 8칸 히스토그램을 그리고 칸별 개수·경계·막대조각(안 씀)을 받음
+count_list = [int(c) for c in counts]  # 개수가 8.0 같은 소수라 정수로 바꿈
+print(f"칸별 줄 수: {count_list} 합 {sum(count_list)}")  # 합 44 면 빠짐없이 셈
+lo = temp.mean() - 2 * temp.std()  # 평균 - 2 x 표준편차
+hi = temp.mean() + 2 * temp.std()  # 평균 + 2 x 표준편차
+plt.axvline(x=lo, color="red", linestyle="--")  # 아래 끝 자리에 빨간 세로 점선
+plt.axvline(x=hi, color="red", linestyle="--")  # 위 끝 자리에 빨간 세로 점선
+print(f"아래 끝 {lo:.2f} / 위 끝 {hi:.2f} / 벗어난 줄 {((temp < lo) | (temp > hi)).sum()}개")
 
 plt.title("온도 분포 (bins=8, 빨간 선은 평균 ± 2×표준편차)")
 plt.xlabel("온도(℃)")
@@ -175,6 +200,13 @@ path = OUT + "9-4_온도_OP값.png"
 plt.figure(figsize=(7, 5))
 
 # TODO: 여기에 코드를 쓰세요 (5줄쯤)
+print()
+print("실습 9-4")
+colors = df["상태"].map({"정상": "tab:blue", "승온": "tab:orange"})  # 상태를 색 이름으로 (없는 값은 NaN)
+print(f"색 {len(colors)}개 / 빈 칸 {colors.isna().sum()}개")  # 빈 칸 0 이면 모든 상태가 색으로 바뀜
+plt.scatter(df["온도"], df["OP값"], c=colors, alpha=0.6)  # 점마다 colors 순서대로 색, 살짝 투명하게
+print(f"OP값 90 넘는 줄 {(df['OP값'] > 90).sum()}개")
+print("온도-OP값 상관계수", round(df["온도"].corr(df["OP값"]), 3))  # 오른쪽 아래로 흘러내리는 모양 = 음수
 
 plt.axhline(y=90, color="red", linestyle="--")
 plt.title("온도와 OP값 (파랑 정상 · 주황 승온, 빨간 선 OP값 90)")
@@ -219,6 +251,13 @@ path = OUT + "9-5_배치_리포트.png"
 plt.figure(figsize=(13, 4.5))
 
 # TODO ①: 왼쪽 칸 (5줄쯤)
+print()
+print("실습 9-5")
+plt.subplot(1, 2, 1)  # 1행 2열 중 1번(왼쪽) 칸 고르기
+for lot in ["로트A", "로트B", "로트C"]:  # 09:00 이 있는 로트A 를 먼저 그려야 가로축이 시간순
+    part = df[df["배치"] == lot]  # 그 배치 줄만
+    plt.plot(part["측정시각"], part["온도"], marker="o", label=lot)  # 같은 칸에 선을 겹쳐 그림
+    print(f"{lot} 평균 {part['온도'].mean():.2f}℃ / 최저 {part['온도'].min()}℃")
 
 plt.title("배치별 측정시각별 온도 변화")
 plt.xlabel("측정시각")
@@ -228,6 +267,12 @@ plt.legend(loc="lower right")
 plt.grid(True, alpha=0.3)
 
 # TODO ②: 오른쪽 칸 (5줄쯤)
+plt.subplot(1, 2, 2)  # 2번(오른쪽) 칸 고르기
+temp_mean = df.groupby("배치")["온도"].mean()  # 배치별 평균 온도
+plt.bar(temp_mean.index, temp_mean.values, color=["tab:blue", "tab:orange", "tab:green"])  # 막대마다 다른 색
+plt.ylim(855, 862)  # 세로축을 855~862 로 자름 (차이가 부풀려 보임)
+gap = temp_mean.max() - temp_mean.min()  # 가장 큰 평균 - 가장 작은 평균
+print(f"평균 차이 {gap:.2f}℃ = {gap / temp_mean.min() * 100:.2f}%")  # 최소 평균의 몇 % 인지
 
 plt.title("배치별 평균 온도 (세로축 855 부터)")
 plt.xlabel("배치")

@@ -15,12 +15,16 @@
 # =====================================================================
 
 import os
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
+
+os.chdir(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data")
+)
 # 위 두 줄은 이미 써 뒀습니다. 지우지 마세요.
 
 import numpy as np
 import pandas as pd
 import matplotlib
+
 matplotlib.use("Agg")  # 창을 띄우지 않고 파일로만 저장
 import matplotlib.pyplot as plt
 
@@ -40,6 +44,7 @@ def remove_dup(df):
     """모든 열이 같은 줄을 지우고(첫 줄 남김) 번호를 0부터 다시 매깁니다. (표, 지운 줄 수) 를 돌려줍니다."""
     out = df.drop_duplicates(keep="first").reset_index(drop=True)
     return out, len(df) - len(out)
+
 
 # 여기까지도 이미 써 뒀습니다. load 와 remove_dup 은 다섯 문제 모두 씁니다.
 # data/19_열처리_공정.csv : 머리줄 「측정시각,sensor_01,...,sensor_20,판정」, 302줄. 판정 -1 정상 · 1 이상
@@ -61,11 +66,25 @@ def remove_dup(df):
 #  ★ 막히면 가이드 11 의 3·4·5단계를 다시 보세요.
 #  ── 힌트 ── 참거짓 Series 의 .mean() 은 True 의 비율입니다. × 100 하면 % 가 됩니다.
 #
+print()
+print("실습 11-1")  # 아래 이미 써 둔 「원본」 줄보다 먼저 찍히게 여기에 둠
 raw = load("19_열처리_공정.csv")
 sensors = [c for c in raw.columns if c.startswith("sensor_")]
 print("원본", raw.shape, f"/ 센서 {len(sensors)}개 / 빈 칸 {raw.isna().sum().sum()}개")
 
 # TODO: 여기에 코드를 쓰세요 (7줄쯤)
+
+dedup, n_dup = remove_dup(raw)  # 중복 지운 표와 지운 줄 수를 같이 받음
+print(f"중복 {n_dup}줄 지움 -> {len(dedup)}줄")
+
+col_na = dedup[sensors].isna().sum()  # 센서 열마다 빈 칸 수 (세로로 더하기)
+row_na = dedup[sensors].isna().sum(axis=1)  # 줄마다 센서 빈 칸 수 (가로로 더하기)
+print(f"빈 칸 있는 열 {(col_na > 0).sum()}개 / 빈 칸 없는 줄 {(row_na == 0).sum()}줄")
+
+all_drop = dedup.dropna()  # 빈 칸이 하나라도 있는 줄을 통째로 지움
+before = (dedup["판정"] == 1).mean() * 100  # True 비율 x 100 = 이상 비율(%)
+after = (all_drop["판정"] == 1).mean() * 100
+print(f"통째로 dropna: {len(all_drop)}줄 / 이상 비율 {before:.1f}% -> {after:.1f}%")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -98,6 +117,25 @@ heat, n_dup = remove_dup(load("19_열처리_공정.csv"))
 sensors = [c for c in heat.columns if c.startswith("sensor_")]
 
 # TODO: 여기에 코드를 쓰세요 (8줄쯤)
+
+print()
+print("실습 11-2")
+
+
+def drop_sparse(df, cols, cut):
+    ratio = df[cols].isna().mean()  # 열마다 빈 칸 비율 (True 비율)
+    dropped = [
+        c for c in cols if ratio[c] > cut
+    ]  # cut 보다 큰 열 이름만, cols 순서대로
+    return df.drop(columns=dropped), dropped  # (열을 버린 새 표, 버린 열 목록)
+
+
+slim, gone = drop_sparse(heat, sensors, 0.20)
+print(
+    f"빈 칸 20% 넘는 열 {len(gone)}개 버림: {', '.join(gone)}"
+)  # 목록을 ", " 로 이어 한 글자로
+rest = slim.dropna()  # 열을 버린 뒤 남은 빈 칸 있는 줄 지우기
+print(f"남은 빈 줄까지 지우면 {len(rest)}줄, 이상 {(rest['판정'] == 1).sum()}건")
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -140,6 +178,22 @@ truth = heat["판정"] == 1
 
 # TODO: 여기에 코드를 쓰세요 (7줄쯤)
 
+print()
+print("실습 11-3")
+
+
+def grade(picked, truth):
+    return {
+        "고른줄": int(picked.sum()),  # 고른 줄 수
+        "맞춤": int((picked & truth).sum()),  # 골랐고 이상
+        "놓침": int((~picked & truth).sum()),  # 안 골랐는데 이상
+        "헛맞춤": int((picked & ~truth).sum()),  # 골랐는데 정상
+    }
+
+
+print("IQR", grade(iqr_flags(heat["sensor_09"]), truth))  # IQR 1.5배 밖을 고름
+print("Z 3배", grade(z_flags(heat["sensor_09"]), truth))  # |Z| > 3 을 고름
+
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
 #    IQR {'고른줄': 33, '맞춤': 20, '놓침': 0, '헛맞춤': 13}
@@ -171,14 +225,38 @@ truth = ai4i["고장여부"] == 1
 
 # TODO: 여기에 코드를 쓰세요 (7줄쯤)
 
-# 기준선: 아무거나 40줄 뽑기를 500번 (이미 써 뒀습니다)
+print()
+print("실습 11-4")
+
+all_ok = pd.Series(False, index=ai4i.index)  # 800대 전부 「고장 아님」 이라고 찍은 답
+acc = (all_ok == truth).mean() * 100  # 답과 정답이 같은 줄의 비율 = 정확도(%)
+print(f"'전부 정상' 정확도 {acc:.1f}% / 잡은 고장 {int((all_ok & truth).sum())}건")
+
+
+def pick_top(df, col, n=40):
+    # 큰 쪽부터 정렬, 값이 같으면 원래 순서 유지(stable) -> 위에서 n줄
+    return df.sort_values(col, ascending=False, kind="stable").head(n)
+
+
+ai4i["마모토크"] = (ai4i["공구마모_min"] * ai4i["토크_Nm"]).round(
+    1
+)  # 파생 열: 공구마모 x 토크
+for col in ["마모토크", "토크_Nm", "공구마모_min"]:
+    top = pick_top(ai4i, col)  # 그 열이 큰 40줄
+    print(
+        f"{col} 상위 40줄 -> 고장 {int(top['고장여부'].sum())}건"
+    )  # 고장여부가 0/1 이라 합 = 고장 수
+
+# 기준선: 아무거나 40줄 뽑기를 500번
 rng = np.random.default_rng(42)
 random_hits = []
 for i in range(500):
     chosen = rng.choice(len(ai4i), 40, replace=False)
     random_hits.append(int(truth.values[chosen].sum()))
 random_hits = np.array(random_hits)
-print(f"무작위 40줄 500번: 평균 {random_hits.mean():.2f}건 / 11건 이상 {(random_hits >= 11).sum()}번")
+print(
+    f"무작위 40줄 500번: 평균 {random_hits.mean():.2f}건 / 11건 이상 {(random_hits >= 11).sum()}번"
+)
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -230,7 +308,11 @@ def make_report(df, score, path):
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     normal = df[df["판정"] == -1]["sensor_09"].dropna()
     bad = df[df["판정"] == 1]["sensor_09"].dropna()
-    axes[0].boxplot([normal.values, bad.values], tick_labels=["정상(-1)", "이상(1)"], patch_artist=True)
+    axes[0].boxplot(
+        [normal.values, bad.values],
+        tick_labels=["정상(-1)", "이상(1)"],
+        patch_artist=True,
+    )
     axes[0].set_title("판정별 sensor_09 (채우기 전)")
     axes[0].set_ylabel("sensor_09")
     names = ["맞춤", "놓침", "헛맞춤"]
@@ -250,7 +332,13 @@ def save_all(df, score):
     csv_path = OUT + "11-5_heat_clean.csv"
     txt_path = OUT + "11-5_결론.txt"
     df.to_csv(csv_path, encoding="utf-8-sig", index=False)
-    print("저장:", os.path.basename(csv_path), load(csv_path).shape, "/ 남은 빈 칸", int(df.isna().sum().sum()))
+    print(
+        "저장:",
+        os.path.basename(csv_path),
+        load(csv_path).shape,
+        "/ 남은 빈 칸",
+        int(df.isna().sum().sum()),
+    )
     lines = [
         f"말할 수 있는 것: sensor_09 IQR 로 {score['고른줄']}줄을 고르면 이상 {score['맞춤'] + score['놓침']}건 중 {score['맞춤']}건을 잡는다",
         f"말할 수 있는 것: 고른 줄 중 {score['헛맞춤']}줄은 정상이다 (정밀도 {score['맞춤'] / score['고른줄'] * 100:.1f}%)",
@@ -263,9 +351,30 @@ def save_all(df, score):
         for line in f:
             print(line.rstrip("\n"))
 
+
 # 위 네 함수는 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요 (11줄쯤)
+
+print()
+print("실습 11-5")
+
+base, n_dup = remove_dup(load("19_열처리_공정.csv"))  # 읽기 -> 중복 지우기
+sensors = [
+    c for c in base.columns if c.startswith("sensor_")
+]  # 센서 20개 이름 (원본 순서)
+slim, gone = drop_sparse(base, sensors, 0.20)  # 빈 칸 20% 넘는 열 버리기 (11-2 함수)
+keep_cols = [c for c in sensors if c not in gone]  # 남은 센서 14개, 원본 순서 유지
+
+# 채우기 「전」 값으로 채점
+score = grade(iqr_flags(slim["sensor_09"]), slim["판정"] == 1)
+print("채점", score)
+marked = mark_outliers(slim, keep_cols)  # 줄마다 이상치 칸 수를 「이상칸수」 열로 붙임
+make_report(
+    marked, score, OUT + "11-5_sensor09_리포트.png"
+)  # 채우기 전 값으로 그림 저장
+clean = fill_median(marked, keep_cols)  # 이제 빈 칸을 중앙값으로 채움
+save_all(clean, score)  # CSV·결론 txt 저장 후 다시 읽어 출력
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다

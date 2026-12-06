@@ -14,7 +14,9 @@
 import os
 import pandas as pd
 
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
+os.chdir(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data")
+)
 # 위 세 줄은 이미 써 뒀습니다. 지우지 마세요.
 # 저장소 맨 위 data 폴더를 작업 폴더로 잡아 줍니다.
 # 그래서 「주어진 것)」 의 data/14_hydraulic.csv 는 코드에서 "14_hydraulic.csv" 로 엽니다.
@@ -42,6 +44,16 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #             crosstab 괄호에는 열 이름 글자가 아니라 열 자체를 넣습니다. pd.crosstab(구간, hyd["냉각기상태"])
 #
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 6-1")
+
+hyd = pd.read_csv("14_hydraulic.csv", encoding="utf-8-sig")
+temp_bin = pd.cut(hyd["온도"], bins=[30, 40, 50, 60], labels=["낮음", "보통", "높음"])
+
+print(
+    pd.crosstab(temp_bin, hyd["냉각기상태"])
+)  # 세로 온도 구간 x 가로 냉각기상태, 칸마다 줄 수
 
 
 # ---------------------------------------------------------------------
@@ -73,6 +85,18 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #             결과는 상태 이름이 이름표라서 결과["고장"] 처럼 꺼냅니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 6-2")
+
+temp_mean = (
+    hyd.groupby("냉각기상태")["온도"].mean().round(3)
+)  # 상태끼리 묶고 -> 온도만 -> 평균 -> 셋째 자리
+
+print(temp_mean)  # 이름표가 상태 이름인 Series
+print(
+    f"고장 - 정상: {temp_mean['고장'] - temp_mean['정상']:.3f}"
+)  # 이름표로 꺼내 빼기, :.3f 로 소수 찌꺼기 막기
 
 
 # ---------------------------------------------------------------------
@@ -107,6 +131,23 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 6-3")
+
+summary = (
+    hyd.groupby("냉각기상태")
+    .agg(
+        줄수=("온도", "count"),
+        온도평균=("온도", "mean"),
+        온도퍼짐=("온도", "std"),  # 새 열 이름=(어느 열, 무슨 계산)
+    )
+    .round(3)
+)
+print(summary)
+print(
+    "온도 퍼짐이 가장 큰 상태:", summary["온도퍼짐"].idxmax()
+)  # 가장 큰 값의 '이름표'(상태 이름)
+
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -140,6 +181,15 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #
 # TODO: 여기에 코드를 쓰세요
 
+print()
+print("실습 6-4")
+
+print("전체:", round(hyd["온도"].corr(hyd["진동"]), 4))  # 120줄 전체 상관
+for name, part in hyd.groupby(
+    "냉각기상태"
+):  # name=상태 이름, part=그 상태 줄만 담은 표
+    print(name, round(part["온도"].corr(part["진동"]), 4))  # 그 상태 안에서만 잰 상관
+
 
 # ---------------------------------------------------------------------
 # ^^ 여기까지 치고 실행 -- 이렇게 나오면 맞습니다
@@ -169,6 +219,25 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #  ★ 합격 그룹은 + 인데 전체는 - 입니다. 불합격 -0.99 는 몇 줄로 잰 숫자인가요? 믿어도 될까요?
 #
 # TODO: 여기에 코드를 쓰세요
+
+print()
+print("실습 6-5")
+
+qc = pd.read_csv(
+    "14_hydraulic_qc.csv", encoding="utf-8-sig"
+)  # 검사 기록 200줄 (hyd 와 다른 파일)
+# 검사결과별 줄 수·온도 평균 표 (6-3 의 agg)
+print(
+    qc.groupby("검사결과")
+    .agg(줄수=("온도", "count"), 온도평균=("온도", "mean"))
+    .round(3)
+)
+
+print("전체:", round(qc["압력"].corr(qc["냉각출력"]), 4))  # 200줄 전체 상관
+for name, part in qc.groupby("검사결과"):  # 합격·불합격을 하나씩 꺼냄
+    print(
+        name, round(part["압력"].corr(part["냉각출력"]), 4)
+    )  # qc 가 아니라 part 에서 꺼내야 그룹별 값
 
 
 # ---------------------------------------------------------------------

@@ -45,10 +45,13 @@ os.chdir(
 #             열 번호는 0부터 셉니다. 형체력은 6번입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 5-1")
+
 small = pd.read_csv("13_diecasting_small.csv", encoding="utf-8-sig")
 by_name = small.loc[10:12, ["샷", "설비ID", "형체력"]]  # 이름표 10~12 (끝 포함)
+
 print(by_name)
 print(
     f"loc[0:5] 줄 수: {len(small.loc[0:5])} / iloc[0:5] 줄 수: {len(small.iloc[0:5])}"
@@ -88,11 +91,14 @@ print("두 길 결과가 같나:", by_name.equals(by_num))
 #             이름표 처음 3개는 list(표.index[:3]) 로 찍습니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 5-2")
+
 shot = pd.read_csv("13_diecasting_shot.csv", encoding="utf-8-sig")
 bad = shot[shot["품질등급"] == "불량"]  # 불량인 줄만
 print("불량 샷:", len(bad), "개")
+
 bad_sorted = bad.sort_values("주조압력", ascending=False)  # 큰 순
 print(bad_sorted[["샷", "설비ID", "주조압력"]].head(3))
 bad_sorted = bad_sorted.reset_index(drop=True)  # 이름표 0부터 다시
@@ -132,10 +138,13 @@ print("이름표 다시 매긴 뒤 처음 3개:", list(bad_sorted.index[:3]))
 #             조건 두 개는 and 가 아니라 & 로 잇고, 조건마다 괄호로 감쌉니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 5-3")
+
 shot = pd.read_csv("13_diecasting_shot.csv", encoding="utf-8-sig")
 over = shot["형체력"] > 300
+
 print("300 초과:", over.sum())
 print("300 이하:", (shot["형체력"] <= 300).sum())
 print("300 초과가 아님(~):", (~over).sum())  # True/False 뒤집기
@@ -174,8 +183,10 @@ print(
 #             indicator=True 를 주면 _merge 열에 both / left_only / right_only 가 적힙니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 5-4")
+
 shot = pd.read_csv("13_diecasting_shot.csv", encoding="utf-8-sig")
 master = pd.read_csv("13_diecasting_master.csv", encoding="utf-8-sig")
 for how in ["inner", "left", "right", "outer"]:
@@ -183,6 +194,7 @@ for how in ["inner", "left", "right", "outer"]:
 both = pd.merge(
     shot, master, on="설비ID", how="outer", indicator=True
 )  # 어느 쪽에서 왔는지 표시
+
 print(both["_merge"].value_counts())
 
 
@@ -220,11 +232,14 @@ print(both["_merge"].value_counts())
 #  ── 힌트 ── 조건 오른쪽에 숫자 대신 다른 열을 둘 수 있습니다. 표["형체력"] > 표["정격형체력"]
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 5-5")
+
 merged = pd.merge(shot, master, on="설비ID", how="left")  # 샷 200줄은 다 남김
 print("붙인 뒤 모양:", merged.shape)
-over = merged[merged["형체력"] > merged["정격형체력"]]   # 같은 줄끼리 비교
+
+over = merged[merged["형체력"] > merged["정격형체력"]]  # 같은 줄끼리 비교
 print("정격 넘은 샷:", len(over), "줄")
 print(over["담당반"].value_counts())
 

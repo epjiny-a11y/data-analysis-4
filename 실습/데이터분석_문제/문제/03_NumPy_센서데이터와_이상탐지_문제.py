@@ -14,7 +14,9 @@
 import os
 import numpy as np
 
-os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data"))
+os.chdir(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data")
+)
 # 위 세 줄은 이미 써 뒀습니다. 지우지 마세요.
 # 저장소 맨 위 data 폴더를 작업 폴더로 잡아 줍니다.
 # 그래서 「주어진 것)」 의 data/11_diecasting_series.csv 는 코드에서 "11_diecasting_series.csv" 로 엽니다.
@@ -39,16 +41,44 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".
 #  ── 힌트 ── 합치는 함수에는 배열들을 대괄호로 한 번 묶어 넘깁니다. np.column_stack([a, b, c, d])
 #             열별 계산은 axis=0 입니다(02 단원).
 #
-ct = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=1, encoding="utf-8-sig")
-cyl = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=2, encoding="utf-8-sig")
-inj = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=3, encoding="utf-8-sig")
-clamp = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=4, encoding="utf-8-sig")
+ct = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=1,
+    encoding="utf-8-sig",
+)
+cyl = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=2,
+    encoding="utf-8-sig",
+)
+inj = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=3,
+    encoding="utf-8-sig",
+)
+clamp = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=4,
+    encoding="utf-8-sig",
+)
 # 위 네 줄은 이미 써 뒀습니다. 사이클타임·실린더압력·주조압력·형체력 순서입니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 3-1")
-table = np.column_stack([ct, cyl, inj, clamp])  # 세로로 세워 옆으로 붙임 -> 줄=시점, 칸=센서
+
+table = np.column_stack(
+    [ct, cyl, inj, clamp]
+)  # 세로로 세워 옆으로 붙임 -> 줄=시점, 칸=센서
 print("column_stack:", table.shape)
 print("vstack:", np.vstack([ct, cyl, inj, clamp]).shape)  # 위아래로 쌓음 -> 줄=센서
 print("hstack:", np.hstack([ct, cyl, inj, clamp]).shape)  # 한 줄로 이어 붙임
@@ -86,12 +116,16 @@ print("센서별 최대:", table.max(axis=0))
 #             np.isnan(배열) 은 칸마다 True/False 를 줍니다. 열별로 세려면 .sum(axis=0) 입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 3-2")
-cool = np.genfromtxt("11_hydraulic_cooler.csv", delimiter=",", skip_header=1, encoding="utf-8-sig")  # 빈 칸은 nan
+
+cool = np.genfromtxt(
+    "11_hydraulic_cooler.csv", delimiter=",", skip_header=1, encoding="utf-8-sig"
+)  # 빈 칸은 nan
 print("모양:", cool.shape)
 print("열별 nan:", np.isnan(cool).sum(axis=0))  # 빈 칸이면 True -> 열마다 개수
-vib = cool[:, 2]  # vibration
+vib = cool[:, 2]
 print("그냥 평균:", vib.mean())
 print(f"nanmean: {np.nanmean(vib):.4f}")  # nan 빼고 평균
 
@@ -125,19 +159,37 @@ print(f"nanmean: {np.nanmean(vib):.4f}")  # nan 빼고 평균
 #  ── 힌트 ── 시점 배열을 같은 True/False 로 고르면 시점이 나옵니다: tick[z > 3]
 #             시점은 50. 이 아니라 50 으로 찍히게 .astype(int) 를 붙입니다.
 #
-tick = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=0, encoding="utf-8-sig")
-ct = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=1, encoding="utf-8-sig")
+tick = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=0,
+    encoding="utf-8-sig",
+)
+ct = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=1,
+    encoding="utf-8-sig",
+)
 # 위 두 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 3-3")
+
 z = np.abs(ct - ct.mean()) / ct.std()  # 1차 |Z|
-print(f"1차 표준편차 {ct.std():.2f} / |Z|>3 : {(z > 3).sum()}개 {tick[z > 3].astype(int)}")
+print(
+    f"1차 표준편차 {ct.std():.2f} / |Z|>3 : {(z > 3).sum()}개 {tick[z > 3].astype(int)}"
+)
 
 rest = ct[z <= 3]  # 1차에서 안 걸린 값만
 z2 = np.abs(ct - rest.mean()) / rest.std()  # 그 기준으로 50개 전부 다시
-print(f"2차 표준편차 {rest.std():.2f} / |Z|>3 : {(z2 > 3).sum()}개 {tick[z2 > 3].astype(int)}")
+print(
+    f"2차 표준편차 {rest.std():.2f} / |Z|>3 : {(z2 > 3).sum()}개 {tick[z2 > 3].astype(int)}"
+)
 
 
 # ---------------------------------------------------------------------
@@ -167,19 +219,33 @@ print(f"2차 표준편차 {rest.std():.2f} / |Z|>3 : {(z2 > 3).sum()}개 {tick[z
 #  ── 힌트 ── q1, q3 = np.percentile(배열, [25, 75]) 로 두 값을 한 번에 받습니다.
 #             「아래로 벗어남 또는 위로 벗어남」 은 | 로 잇고, 조건마다 괄호로 감쌉니다.
 #
-tick = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=0, encoding="utf-8-sig")
-ct = np.loadtxt("11_diecasting_series.csv", delimiter=",", skiprows=1, usecols=1, encoding="utf-8-sig")
+tick = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=0,
+    encoding="utf-8-sig",
+)
+ct = np.loadtxt(
+    "11_diecasting_series.csv",
+    delimiter=",",
+    skiprows=1,
+    usecols=1,
+    encoding="utf-8-sig",
+)
 # 위 두 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 3-4")
+
 q1, q3 = np.percentile(ct, [25, 75])  # 하위 25%, 75% 지점 값
-iqr = q3 - q1                          # 가운데 50%의 폭
+iqr = q3 - q1  # 가운데 50%의 폭
 lo = q1 - 1.5 * iqr
 hi = q3 + 1.5 * iqr
 print(f"정상 범위 {lo:.2f} ~ {hi:.2f}")
-out = (ct < lo) | (ct > hi)            # 아래로 또는 위로 벗어남
+out = (ct < lo) | (ct > hi)  # 아래로 또는 위로 벗어남
 print(f"범위 밖: {out.sum()}개 {tick[out].astype(int)}")
 
 
@@ -214,14 +280,19 @@ print(f"범위 밖: {out.sum()}개 {tick[out].astype(int)}")
 #             True/False 표에 .sum(axis=1) 을 하면 줄(시점)마다 True 개수가 나옵니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 3-5")
-cool = np.genfromtxt("11_hydraulic_cooler.csv", delimiter=",", skip_header=1, encoding="utf-8-sig")
+
+cool = np.genfromtxt(
+    "11_hydraulic_cooler.csv", delimiter=",", skip_header=1, encoding="utf-8-sig"
+)
 cycle = cool[:, 0].astype(int)
 status = cool[:, 5]
 sens = np.column_stack([cool[:, 1], cool[:, 3], cool[:, 4]])  # (50, 3)
-z = np.abs(sens - sens.mean(axis=0)) / sens.std(axis=0)       # 열마다 자기 평균·표준편차
-cnt = (z > 2).sum(axis=1)                                     # 시점마다 걸린 센서 수
+z = np.abs(sens - sens.mean(axis=0)) / sens.std(axis=0)  # 열마다 자기 평균·표준편차
+cnt = (z > 2).sum(axis=1)  # 시점마다 걸린 센서 수
+
 print("1개 이상 걸린 시점:", cycle[cnt >= 1])
 print("2개 이상 걸린 시점:", cycle[cnt >= 2])
 print("고장 기록(status 1):", cycle[status == 1])

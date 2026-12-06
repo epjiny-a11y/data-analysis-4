@@ -45,8 +45,10 @@ os.chdir(
 temps = [861.9, 858.4, 858.7, 860.7, 859.1, 860.2]
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 2-1")
+
 arr = np.array(temps)  # 리스트 -> 배열
 print("목표와 차이:", np.round(arr - 860, 1))  # 6개에서 한 번에 860 빼기
 print("평균:", round(arr.mean(), 2))
@@ -85,8 +87,10 @@ print("표준편차:", round(arr.std(), 2))
 #             shape 는 괄호를 붙이지 않습니다. 앞 5개는 리스트처럼 [:5] 로 자릅니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 2-2")
+
 cur = np.loadtxt(
     "10_mct_tool.csv", delimiter=",", skiprows=1, usecols=3, encoding="utf-8-sig"
 )  # 전류 열만
@@ -133,8 +137,10 @@ mct = np.loadtxt(
 # 위 한 줄은 이미 써 뒀습니다. 전류(번호 3)와 토크(번호 5) 두 열만 읽어 모양이 (40, 2) 입니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 2-3")
+
 cur = mct[:, 0]  # 모든 줄의 0번 칸 = 전류
 tor = mct[:, 1]  # 모든 줄의 1번 칸 = 토크
 high = cur > 50  # 참·거짓 배열
@@ -183,8 +189,10 @@ mct = np.loadtxt(
 # 위 한 줄은 이미 써 뒀습니다. 공구번호를 뺀 다섯 열을 읽어 모양이 (40, 5) 입니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 2-4")
+
 tor = mct[:, 4]  # 토크
 cur = mct[:, 2]  # 전류
 print(f"토크 평균 {tor.mean():.2f} / 중앙값 {np.median(tor):.2f}")
@@ -233,19 +241,25 @@ mct = np.loadtxt(
 # 위 한 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
 print("실습 2-5")
+
 cur = mct[:, 2]  # 전류
 rpm = mct[:, 3]  # 회전수
 tor = mct[:, 4]  # 토크
 
-low = rpm < 4000   # 4000 미만이면 True
+low = rpm < 4000  # 4000 미만이면 True
 high = rpm >= 4000  # 4000 이상이면 True
-print(f"4000 미만: {low.sum()}줄  토크 평균 {tor[low].mean():.1f}  토크 중앙값 {np.median(tor[low]):.1f}")
-print(f"4000 이상: {high.sum()}줄  토크 평균 {tor[high].mean():.1f}  토크 중앙값 {np.median(tor[high]):.1f}")
+print(
+    f"4000 미만: {low.sum()}줄  토크 평균 {tor[low].mean():.1f}  토크 중앙값 {np.median(tor[low]):.1f}"
+)
+print(
+    f"4000 이상: {high.sum()}줄  토크 평균 {tor[high].mean():.1f}  토크 중앙값 {np.median(tor[high]):.1f}"
+)
 print(f"줄 수 검산: {low.sum()} + {high.sum()} = {low.sum() + high.sum()}")
 
-both = low & (cur > 50)  # 둘 다 참인 줄
+both = low & (cur > 50)  # 둘 다 참인 줄(and)
 print(f"회전수 4000 미만이면서 전류 50 초과: {both.sum()} 줄 / 그때 토크 {tor[both]}")
 
 

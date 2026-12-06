@@ -54,6 +54,17 @@ cyl = cast["실린더압력"]
 #  ── 힌트 ── 「작거나 또는 크거나」 는 & 가 아니라 | 입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 8-1")
+q1 = cyl.quantile(0.25)  # 25% 지점 값 (두 값 사이를 비율로 메워서 계산)
+q3 = cyl.quantile(0.75)  # 75% 지점 값
+iqr = q3 - q1  # 가운데 50%가 퍼진 폭
+print(f"Q1 {q1} / Q3 {q3} / IQR {iqr}")  # 반올림 없이 그대로
+low = q1 - 1.5 * iqr  # 아래 경계 (8-3 에서 다시 씀)
+high = q3 + 1.5 * iqr  # 위 경계 (8-3 에서 다시 씀)
+print(f"경계 {low} ~ {high}")
+# 작거나 '또는' 크면 경계 밖. 빈 칸은 비교하면 False 라 안 셈
+print(f"경계 밖 {((cyl < low) | (cyl > high)).sum()}개 (값 든 칸 {cyl.count()}개 중)")
 
 
 # ---------------------------------------------------------------------
@@ -93,6 +104,14 @@ def iqr_far(s):
 #  ── 힌트 ── 값 목록은 열[True/False].tolist() 로 꺼냅니다.
 #
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 8-2")
+bis = cast["비스킷두께"]
+print(f"평균 {bis.mean():.2f} / 표준편차 {bis.std():.2f}")
+z_far = ((bis - bis.mean()) / bis.std()).abs() > 3  # Z점수의 부호를 떼고 3보다 크면 True
+print(f"Z밖 {z_far.sum()}개: {bis[z_far].tolist()}")  # True 인 칸 값만 리스트로 꺼냄
+i_far = iqr_far(bis)  # IQR 경계 밖이면 True (경계와 같은 값은 안쪽)
+print(f"IQR밖 {i_far.sum()}개: {bis[i_far].tolist()}")
 
 
 # ---------------------------------------------------------------------
@@ -126,6 +145,16 @@ def iqr_far(s):
 #             & notna() 가 없으면 원래 빈 칸 14개까지 셉니다.
 #
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 8-3")
+far = iqr_far(cyl)  # 실린더압력이 경계 밖이면 True
+print(pd.crosstab(far, cast["상태"]))  # 경계 밖 여부 x 상태 개수 표
+kept = cast.loc[~far]  # ~ 로 뒤집어 경계 밖이 아닌 줄만 남김
+print(f"지우기: 상태 1 {(cast['상태'] == 1).sum()}줄 -> {(kept['상태'] == 1).sum()}줄")
+clipped = cyl.clip(lower=low, upper=high)  # 경계 밖 값을 경계값으로 눌러 담은 새 열
+changed = ((cyl != clipped) & cyl.notna()).sum()  # NaN != NaN 이 True 라 notna 로 원래 빈 칸은 뺌
+print(f"clip: 바뀐 칸 {changed}개 / 평균 {cyl.mean():.2f} -> {clipped.mean():.2f}")
+print(f"빈 칸으로: 빈 칸 {cyl.isna().sum()}개 -> {cyl.mask(far).isna().sum()}개")  # mask: True 인 칸을 NaN 으로
 
 
 # ---------------------------------------------------------------------
@@ -163,6 +192,16 @@ def iqr_far(s):
 MEAS = ["실린더압력", "주조압력", "사이클타임", "비스킷두께", "형체력"]
 
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 8-4")
+# 기본은 다시 나온 줄만 True, keep=False 는 중복에 끼인 줄 전부 True
+print(f"duplicated() {cast.duplicated().sum()}줄 / keep=False {cast.duplicated(keep=False).sum()}줄")
+print("drop_duplicates() 뒤", cast.drop_duplicates().shape)  # 모든 열 기준 중복을 지운 표 크기
+# 샷만 기준 vs 측정 5열만 기준 (빈 칸끼리도 같다고 쳐서 늘어남)
+print(f"subset=['샷'] {cast.duplicated(subset=['샷']).sum()}줄 / subset=MEAS {cast.duplicated(subset=MEAS).sum()}줄")
+for k in ["first", "last"]:  # 처음 것을 남길 때, 마지막 것을 남길 때
+    dedup = cast.drop_duplicates(subset=MEAS, keep=k)  # 측정 5열 기준으로 지우고 k 쪽을 남김
+    print(f"keep='{k}': {len(dedup)}줄 / 상태 1 {(dedup['상태'] == 1).sum()}줄")
 
 
 # ---------------------------------------------------------------------
@@ -202,6 +241,20 @@ MEAS = ["실린더압력", "주조압력", "사이클타임", "비스킷두께",
 WELD_MEAS = ["용접전압", "용접전류", "통전전압", "통전전류", "가압력"]
 
 # TODO: 여기에 코드를 쓰세요
+print()
+print("실습 8-5")
+weld = pd.read_csv("16_welding.csv", encoding="utf-8-sig")  # 용접 검사 162줄
+uniq = weld.drop_duplicates()  # 식별자 열이 없어서 모든 열 기준으로 중복 제거
+print(f"원본 {len(weld)}줄 -> 중복 제거 {len(uniq)}줄")
+any_far = pd.Series(False, index=uniq.index)  # uniq 와 이름표가 같은, 전부 False 인 통
+for col in WELD_MEAS:  # 측정 5열을 하나씩
+    any_far = any_far | iqr_far(uniq[col])  # 한 번 True 가 된 줄은 계속 True
+print(f"한 열이라도 경계 밖 {any_far.sum()}줄")
+marked = uniq.copy()  # 사본에만 표시를 붙임
+marked["경계밖"] = any_far  # 새 열 붙이기 (지우거나 고치지 않고 표시만)
+print(pd.crosstab(marked["경계밖"], marked["판정"]))  # 판정 0 이 불량, 1 이 정상
+marked.to_csv(OUT + "8-5_용접_후보표시.csv", encoding="utf-8-sig", index=False)  # 이름표 빼고 저장
+print("저장한 파일", pd.read_csv(OUT + "8-5_용접_후보표시.csv", encoding="utf-8-sig").shape)  # 다시 읽어 크기 확인
 
 
 # ---------------------------------------------------------------------

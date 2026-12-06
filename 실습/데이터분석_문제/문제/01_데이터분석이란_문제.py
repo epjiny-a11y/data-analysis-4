@@ -43,12 +43,14 @@ os.chdir(
 #  ── 힌트 ── 가이드 「3. CSV 값은 전부 글자다」 의 with open(...) 네 줄 모양 그대로입니다.
 #
 # TODO: 여기에 코드를 쓰세요
+
 print()
-print('실습 1-1')
+print("실습 1-1")
+
 with open("17_열처리.csv", encoding="utf-8-sig") as f:  # BOM 떼고 열기
-    r = csv.reader(f)        # 한 줄 -> 리스트
-    header = next(r)         # 첫 줄(열 이름)만 꺼냄
-    rows = list(r)           # 남은 데이터 줄 전부
+    r = csv.reader(f)  # 한 줄 -> 리스트
+    header = next(r)  # 첫 줄만 꺼냄
+    rows = list(r)  # 남은 데이터 줄 전부
 
 print("열 이름:", header)
 print(f"데이터 줄 수: {len(rows)} / 칸 수: {len(header)}")
@@ -88,12 +90,14 @@ with open("17_열처리.csv", encoding="utf-8-sig") as f:
 # 위 네 줄은 이미 써 뒀습니다(1-1 과 같은 읽기).
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
-print('실습 1-2')
-temps =[float(row[2]) for row in rows]  # 온도 칸 -> 숫자 리스트
-avg = sum(temps) / len(temps)            # 평균
-hi = max(temps)                          # 최고
-lo = min(temps)                          # 최저
+print("실습 1-2")
+
+temps = [float(row[2]) for row in rows]  # 온도 칸 -> 숫자 리스트
+avg = sum(temps) / len(temps)
+hi = max(temps)
+lo = min(temps)
 
 print("온도 개수:", len(temps))
 print(f"평균 {avg:.2f} / 최고 {hi} / 최저 {lo}")
@@ -135,18 +139,22 @@ with open("17_열처리.csv", encoding="utf-8-sig") as f:
 # 위 네 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
-print('실습 1-3')
-counts = {}                                      # 배치별 줄 수를 담을 빈 딕셔너리
+print("실습 1-3")
+
+counts = {}
 for row in rows:
-    counts[row[1]] = counts.get(row[1], 0) + 1   # 없으면 0에서 시작해 +1
+    counts[row[1]] = counts.get(row[1], 0) + 1  # 없으면 0에서 시작해 +1
 
 for lot, n in counts.items():
     print(f"{lot}: {n}줄")
 
-times = set(row[0] for row in rows)              # 측정시각 종류(중복 제거)
-expected = len(times) * len(counts)              # 원래 있어야 할 줄 수
-print(f"측정시각 {len(times)}종 x 배치 {len(counts)}종 = {expected}줄 -> 빠진 줄 {expected - len(rows)}개")
+times = set(row[0] for row in rows)  # 중복 제거
+expected = len(times) * len(counts)  # 원래 있어야 할 줄 수
+print(
+    f"측정시각 {len(times)}종 x 배치 {len(counts)}종 = {expected}줄 -> 빠진 줄 {expected - len(rows)}개"
+)
 
 
 # ---------------------------------------------------------------------
@@ -186,15 +194,19 @@ with open("17_열처리.csv", encoding="utf-8-sig") as f:
 # 위 네 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
-print('실습 1-4')
+print("실습 1-4")
+
+
 def stat(values):
-    m = sum(values) / len(values)                       # 평균
-    s = sum(abs(v - m) for v in values) / len(values)   # 평균에서 떨어진 거리의 평균
+    m = sum(values) / len(values)  # 평균
+    s = sum(abs(v - m) for v in values) / len(values)  # 평균에서 떨어진 거리의 평균
     return round(m, 2), round(s, 2)
 
+
 for lot in ("로트A", "로트B", "로트C"):
-    temps = [float(row[2]) for row in rows if row[1] == lot]   # 이 로트 온도만
+    temps = [float(row[2]) for row in rows if row[1] == lot]  # 이 로트 온도만
     m, s = stat(temps)
     print(f"{lot}  {len(temps)}줄  평균 {m:.2f}  흔들림 {s:.2f}")
 
@@ -235,17 +247,19 @@ with open("17_열처리.csv", encoding="utf-8-sig") as f:
 # 위 네 줄은 이미 써 뒀습니다.
 
 # TODO: 여기에 코드를 쓰세요
+
 print()
-print('실습 1-5')
-temps = [float(row[2]) for row in rows]          # 전체 온도
-m, s = stat(temps)                               # 1-4에서 만든 함수
+print("실습 1-5")
+
+temps = [float(row[2]) for row in rows]  # 전체 온도
+m, s = stat(temps)
 print(f"전체 평균 {m:.2f} / 흔들림 {s:.2f}")
 
 for k in (2, 3):
-    odd = [row for row in rows if abs(float(row[2]) - m) > k * s]   # 상태 칸은 안 씀
+    odd = [row for row in rows if abs(float(row[2]) - m) > k * s]  # 상태 칸은 안 씀
     print(f"흔들림 {k}배 초과: {len(odd)}건")
 
-for row in odd:                                  # 반복 끝난 뒤라 k=3 결과
+for row in odd:  # 반복 끝난 뒤라 k=3 결과
     print(f"  {row[1]} {row[0]}  온도 {row[2]}  상태={row[5]}")
 
 
